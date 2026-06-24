@@ -19,43 +19,51 @@ const ContactPage = () => {
         { scope: containerRef }
     );
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        setSubmissionStatus("idle");
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmissionStatus("idle");
 
-        // 1. FormData object read karein
-        const formData = new FormData(e.target);
-
-        // 2. [CRITICAL FIX]: Agar environment variable read nahi ho raha, toh yahan direct string replace karein
-        // 'YOUR_ACTUAL_ACCESS_KEY' ki jagah apni real Web3Forms key copy-paste karein
-        const rawAccessKey = process.env.NEXT_PUBLIC_WEB_KEY || "YOUR_ACTUAL_ACCESS_KEY";
-
-        // FormData me access_key variable ko forced insert karein
-        formData.set("access_key", rawAccessKey);
-
-        try {
-            const response = await fetch("https://api.web3forms.com/submit", {
-                method: "POST",
-                body: formData, // Ab is payload me perfect access_key system exit karega
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                setSubmissionStatus("success");
-                e.target.reset();
-            } else {
-                console.error("Web3Forms Rejected Payload:", data);
-                setSubmissionStatus("error");
-            }
-        } catch (error) {
-            console.error("Network Architecture Error:", error);
-            setSubmissionStatus("error");
-        } finally {
-            setIsSubmitting(false);
-        }
+    const formData = new FormData(e.target);
+    
+    const dataObject = {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        message: formData.get("message")
     };
+
+    try {
+        // 1. Safe backup: Agar env nahi mila toh direct aapki email par bhejega
+        const formUrl = process.env.NEXT_PUBLIC_FORMSUBMIT_URL || "https://formsubmit.co/ajax/bilalshaikj6@gmail.com";
+        
+        const response = await fetch(formUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json"
+            },
+            body: JSON.stringify(dataObject)
+        });
+
+        const data = await response.json();
+
+        // 2. STRICT CHECK: Sirf asli success par hi green banner dikhao
+        if (data.success === true || data.success === "true") {
+            setSubmissionStatus("success");
+            e.target.reset();
+        } else {
+            // Agar email activate nahi hai, toh alert aapko bata dega!
+            console.error("FormSubmit Warning:", data);
+            alert(`FormSubmit Response: ${data.message || "Something went wrong"}`);
+            setSubmissionStatus("error");
+        }
+    } catch (error) {
+        console.error("Network Error:", error);
+        setSubmissionStatus("error");
+    } finally {
+        setIsSubmitting(false);
+    }
+};
 
     return (
         <main ref={containerRef} className="min-h-screen w-full bg-black text-[#f5eae4] pt-[8rem] pb-[6rem] px-[4rem] overflow-x-hidden relative flex items-center">
