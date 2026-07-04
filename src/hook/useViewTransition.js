@@ -63,7 +63,7 @@ const useViewTransition = () => {
 
     gsap.to(strip, {
       scaleY: 1,
-      duration: 0.45,
+      duration: 0.55,
       ease: 'power3.inOut',
       stagger: {
         each: 0.06,
@@ -74,7 +74,7 @@ const useViewTransition = () => {
         
         gsap.to(strip, {
           scaleY: 0,
-          duration: 0.45,
+          duration: 0.55,
           ease: "power3.inOut",
           delay: 0.12,
           stagger: {
